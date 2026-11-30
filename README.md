@@ -1,68 +1,65 @@
-#### ScreenShot :
+# OpenConnect Linux GUI
 
-![ScreenShot](https://raw.githubusercontent.com/satyarsh/OpenConnect-Linux-GUI/main/screenshot1.png) 
+A lightweight, dependency-free Linux desktop GUI for [OpenConnect](https://www.infradead.org/openconnect/) VPN.
 
-### Features :
+Originally created by [Satyar Sh](https://github.com/satyarsh/OpenConnect-Linux-GUI), forked and modernized in [jihadismail8/OpenConnect-Linux-GUI](https://github.com/jihadismail8/OpenConnect-Linux-GUI) under GNU GPL v3.
 
-- A Simple GUI Interface for the Openconnect VPN
+## Features
 
-- Built In Database for Storing Account information powered By Sqlite3
+- **Zero pip dependencies**: Runs directly on Python 3 + `tkinter` (no `tkterminal` or external Python packages required).
+- **Persistent connection settings**: Remembers Server/Gateway URL, Protocol, VPN Group/Authgroup, Username, Server Cert Pin, Extra Options, Elevation mode, and toggles across restarts in `~/.config/openconnect-linux-gui/config.json` (with `0600` file permissions).
+- **Multiple saved profiles**: Create, switch between, update, and delete multiple VPN profiles cleanly.
+- **Secure password storage**: Optionally stores passwords in the Linux system keyring (Secret Service via `secret-tool`, `libsecret` PyGObject, or `python3-keyring`) — **never** written in plaintext to disk, never passed on the command line, and never logged. Gracefully degrades without crashing if no system keyring daemon is available.
+- **Safe subprocess & Linux/Wayland elevation**:
+  - Executes `openconnect` via argument arrays (`shell=False`), passing passwords only over `stdin` (`--passwd-on-stdin`).
+  - Uses Polkit (`pkexec`) by default for native graphical authentication on Wayland and X11, with `sudo -A` and `none` options.
+  - Sends `SIGINT` only to its own OpenConnect process on disconnect so `vpnc-script` cleanly restores DNS and routing tables (never `killall -9 openconnect`).
+- **Interactive 2FA / certificate prompt bar**: Respond to OTP/2FA challenges or server certificate prompts directly inside the GUI, with an option to mask sensitive prompt input.
 
-- a Data base file called `database.db` will be created after running the app for the first time that will store all the account info, if you choose to do so.
+## Prerequisites
 
-- No sudo password will be stored! You'll be prompted to enter your password every-time when running the app for maximum security
+- Python 3.10+ with Tkinter
+- `openconnect` and `vpnc-scripts`
+- Polkit (`pkexec`, installed by default on most Linux desktops) or `sudo`
+- System keyring (`libsecret-tools` / GNOME Keyring / KWallet) for optional password saving
 
-### Prerequisite's :
+### Install System Packages
 
-1. Have Tk Installed on Your System
-2. Have tkterminal Installed 
-3. Openconnect and vpnc
-4. Python's Pip
-
-### Installing Prerequisite's Using a Package Manager :
-
-Arch:
-
-`sudo pacman -S tk openconnect vpnc python-pip`
-
-Ubuntu/Debian:
-
-`sudo apt install python3-tk openconnect vpnc vpnc-script python3-pip`
-
-Fedora:
-
-`sudo dnf install python3-tkinter openconnect vpnc vpnc-script python3-pip`
-
-<br>
-
-### Installing tkterminal Using Pip :
-
-```
-pip install tkterminal
+**Ubuntu / Debian:**
+```bash
+sudo apt install python3-tk openconnect vpnc-scripts libsecret-tools
 ```
 
-### Usage / Installation :
-
-##### Note : if Git is not installed do so with :
-
-Ubuntu/Debian:
-
-```
-sudo apt update && sudo apt install git
+**Fedora:**
+```bash
+sudo dnf install python3-tkinter openconnect vpnc-script libsecret
 ```
 
-Fedora:
-
+**Arch Linux:**
+```bash
+sudo pacman -S tk openconnect vpnc libsecret
 ```
-sudo dnf upgrade --refresh && sudo dnf install git
-```
 
-##### Installation :
+## Usage
 
-```
-git clone https://github.com/satyarsh/OpenConnect-Linux-GUI.git
-cd OpenConnect-Linux-GUI/
+```bash
+git clone https://github.com/jihadismail8/OpenConnect-Linux-GUI.git
+cd OpenConnect-Linux-GUI
 python3 oc-gui.py
 ```
 
-<br>
+## Configuration & Credentials
+
+- **Non-secret settings & profiles**: `$XDG_CONFIG_HOME/openconnect-linux-gui/config.json` (defaults to `~/.config/openconnect-linux-gui/config.json`, permissions `0600`).
+- **Passwords** (only when **Remember password** is checked): Stored in your system Secret Service keyring under `application=openconnect-linux-gui`.
+- Use **Clear Saved Credentials** or **File → Clear All Saved Data...** at any time to remove saved passwords and configuration.
+
+## Running Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+## License
+
+GNU General Public License v3.0 — see [LICENSE](LICENSE).
